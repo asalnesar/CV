@@ -1,0 +1,397 @@
+% vim: set textwidth=120:
+
+% Example CV based on the 1.5-column-cv template. Main features:
+% * uses the Roboto font family and IcoMoon icon set;
+% * doesn't use colours, different font weights are used instead for styling;
+% * because the CV fits on one page, header and footer is empty, since there isn't much useful info to put there;
+% * includes a photo.
+\documentclass[a4paper,10pt]{article}
+
+
+% package imports
+% ---------------
+
+\usepackage[british]{babel} % for correct language and hyphenation and stuff
+\usepackage{calc}           % for easier length calculations (infix notation)
+\usepackage{enumitem}       % for configuring list environments
+\usepackage{fancyhdr}       % for setting header and footer
+\usepackage{fontspec}       % for fonts
+\usepackage{geometry}       % for setting margins (\newgeometry)
+\usepackage{graphicx}       % for pictures
+\usepackage{microtype}      % for microtypography stuff
+\usepackage{xcolor}         % for colours
+
+
+% margin and column widths
+% ------------------------
+
+% margins
+\newgeometry{left=10mm,right=15mm,top=15mm,bottom=15mm}
+
+% width of the gap between left and right column
+\newlength{\cvcolumngapwidth}
+\setlength{\cvcolumngapwidth}{3mm}
+
+% left column width
+\newlength{\cvleftcolumnwidth}
+\setlength{\cvleftcolumnwidth}{30mm}
+
+% right column width
+\newlength{\cvrightcolumnwidth}
+\setlength{\cvrightcolumnwidth}{\textwidth-\cvleftcolumnwidth-\cvcolumngapwidth}
+
+% set paragraph indentation to 0, because it screws up the whole layout otherwise
+\setlength{\parindent}{0mm}
+
+
+% style definitions
+% -----------------
+% style categories explanation:
+% * \cvnameXXX is used for the name;
+% * \cvsectionXXX is used for section names (left column, accompanied by a horizontal rule);
+% * \cvtitleXXX is used for job/education titles (right column);
+% * \cvdurationXXX is used for job/education durations (left column);
+% * \cvheadingXXX is used for headings (left column);
+% * \cvmainXXX (and \setmainfont) is used for main text;
+% * \cvruleXXX is used for the horizontal rules denoting sections.
+
+% font families
+\defaultfontfeatures{Ligatures=TeX} % reportedly a good idea, see https://tex.stackexchange.com/a/37251
+
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+
+\setmainfont[
+  Path=fonts/,
+  UprightFont=Roboto-Light.ttf,
+  ItalicFont=Roboto-LightItalic.ttf,
+  BoldFont=Roboto-Medium.ttf,
+  BoldItalicFont=Roboto-MediumItalic.ttf
+]{Roboto}
+
+\newfontfamily{\cvnamefont}[
+  Path=fonts/,
+  UprightFont=Roboto-Medium.ttf
+]{Roboto}
+
+\newfontfamily{\cvsectionfont}[
+  Path=fonts/,
+  UprightFont=Roboto-Medium.ttf
+]{Roboto}
+
+\newfontfamily{\cvtitlefont}[
+  Path=fonts/,
+  UprightFont=Roboto-Regular.ttf
+]{Roboto}
+
+\newfontfamily{\cvdurationfont}[
+  Path=fonts/,
+  UprightFont=Roboto-LightItalic.ttf
+]{Roboto}
+
+\newfontfamily{\cvheadingfont}[
+  Path=fonts/,
+  UprightFont=Roboto-Regular.ttf
+]{Roboto}
+
+% colours
+\definecolor{cvnamecolor}{HTML}{000000}
+\definecolor{cvsectioncolor}{HTML}{000000}
+\definecolor{cvtitlecolor}{HTML}{000000}
+\definecolor{cvdurationcolor}{HTML}{000000}
+\definecolor{cvheadingcolor}{HTML}{000000}
+\definecolor{cvmaincolor}{HTML}{000000}
+\definecolor{cvrulecolor}{HTML}{000000}
+
+\color{cvmaincolor}
+
+% styles
+\newcommand{\cvnamestyle}[1]{{\Large\cvnamefont\textcolor{cvnamecolor}{#1}}}
+\newcommand{\cvsectionstyle}[1]{{\normalsize\cvsectionfont\textcolor{cvsectioncolor}{#1}}}
+\newcommand{\cvtitlestyle}[1]{{\large\cvtitlefont\textcolor{cvtitlecolor}{#1}}}
+\newcommand{\cvdurationstyle}[1]{{\small\cvdurationfont\textcolor{cvdurationcolor}{#1}}}
+\newcommand{\cvheadingstyle}[1]{{\normalsize\cvheadingfont\textcolor{cvheadingcolor}{#1}}}
+
+
+% inter-item spacing
+% ------------------
+
+% vertical space after personal info and standard CV items
+\newlength{\cvafteritemskipamount}
+\setlength{\cvafteritemskipamount}{1.5mm plus 0.25mm minus 0.25mm}
+
+% vertical space after sections
+\newlength{\cvaftersectionskipamount}
+\setlength{\cvaftersectionskipamount}{1.5mm plus 0.25mm minus 0.25mm}
+
+% extra vertical space to be used when a section starts with an item with a heading (e.g. in the skills section),
+% so that the heading does not follow the section name too closely
+\newlength{\cvbetweensectionandheadingextraskipamount}
+\setlength{\cvbetweensectionandheadingextraskipamount}{1mm plus 0.25mm minus 0.25mm}
+
+
+% intra-item spacing
+% ------------------
+
+% vertical space after name
+\newlength{\cvafternameskipamount}
+\setlength{\cvafternameskipamount}{2mm plus 0.5mm minus 0.5mm}
+
+% vertical space after personal info lines
+\newlength{\cvafterpersonalinfolineskipamount}
+\setlength{\cvafterpersonalinfolineskipamount}{2mm plus 0.5mm minus 0.5mm}
+
+% vertical space after titles
+\newlength{\cvaftertitleskipamount}
+\setlength{\cvaftertitleskipamount}{1mm plus 0.25mm minus 0.25mm}
+
+% value to be used as parskip in right column of CV items and itemsep in lists (same for both, for consistency)
+\newlength{\cvparskip}
+\setlength{\cvparskip}{0.5mm plus 0.125mm minus 0.125mm}
+
+% set global list configuration (use parskip as itemsep, and no separation otherwise)
+\setlist{parsep=0mm,topsep=0mm,partopsep=0mm,itemsep=\cvparskip}
+
+
+% CV commands
+% -----------
+
+% creates a "personal info" CV item with the given left and right column contents, with appropriate vertical space after
+% @param #1 left column content (should be the CV photo)
+% @param #2 right column content (should be the name and personal info)
+\newcommand{\cvpersonalinfo}[2]{
+    % left and right column
+    \begin{minipage}[t]{\cvleftcolumnwidth}
+        \vspace{0mm} % XXX hack to align to top, see https://tex.stackexchange.com/a/11632
+        \raggedleft #1
+    \end{minipage}% XXX necessary comment to avoid unwanted space
+    \hspace{\cvcolumngapwidth}% XXX necessary comment to avoid unwanted space
+    \begin{minipage}[t]{\cvrightcolumnwidth}
+        \vspace{0mm} % XXX hack to align to top, see https://tex.stackexchange.com/a/11632
+        #2
+    \end{minipage}
+
+    % space after
+    \vspace{\cvafteritemskipamount}
+}
+
+% typesets a name, with appropriate vertical space after
+% @param #1 name text
+\newcommand{\cvname}[1]{
+    % name
+    \cvnamestyle{#1}
+
+    % space after
+    \vspace{\cvafternameskipamount}
+}
+
+% typesets a line of personal info beginning with an icon, with appropriate vertical space after
+% @param #1 parameters for the \includegraphics command used to include the icon
+% @param #2 icon filename
+% @param #3 line text
+\newcommand{\cvpersonalinfolinewithicon}[3]{
+    % icon, vertically aligned with text (see https://tex.stackexchange.com/a/129463)
+    \raisebox{.5\fontcharht\font`E-.5\height}{\includegraphics[#1]{#2}}
+    % text
+    #3
+}
+
+% creates a "section" CV item with the given left column content, a horizontal rule in the right column, and with
+% appropriate vertical space after
+% @param #1 left column content (should be the section name)
+\newcommand{\cvsection}[1]{
+    % left and right column
+    \begin{minipage}[t]{\cvleftcolumnwidth}
+        \raggedleft\cvsectionstyle{#1}
+    \end{minipage}% XXX necessary comment to avoid unwanted space
+    \hspace{\cvcolumngapwidth}% XXX necessary comment to avoid unwanted space
+    \begin{minipage}[t]{\cvrightcolumnwidth}
+        \textcolor{cvrulecolor}{\rule{\cvrightcolumnwidth}{0.3mm}}
+    \end{minipage}
+
+    % space after
+    \vspace{\cvaftersectionskipamount}
+}
+
+% creates a standard, multi-purpose CV item with the given left and right column contents, parskip set to cvparskip
+% in the right column, and with appropriate vertical space after
+% @param #1 left column content
+% @param #2 right column content
+\newcommand{\cvitem}[2]{
+    % left and right column
+    \begin{minipage}[t]{\cvleftcolumnwidth}
+        \raggedleft #1
+    \end{minipage}% XXX necessary comment to avoid unwanted space
+    \hspace{\cvcolumngapwidth}% XXX necessary comment to avoid unwanted space
+    \begin{minipage}[t]{\cvrightcolumnwidth}
+        \setlength{\parskip}{\cvparskip} #2
+    \end{minipage}
+
+    % space after
+    \vspace{\cvafteritemskipamount}
+}
+
+% typesets a title, with appropriate vertical space after
+% @param #1 title text
+\newcommand{\cvtitle}[1]{
+    % title
+    \cvtitlestyle{#1}
+
+    % space after
+    \vspace{\cvaftertitleskipamount}
+    % XXX need to subtract cvparskip here, because it is automatically inserted after the title "paragraph"
+    \vspace{-\cvparskip}
+}
+
+\newcommand{\cvitemfull}[1]{
+    \begin{minipage}[t]{\textwidth}
+        \setlength{\parskip}{\cvparskip} #1
+    \end{minipage}
+    \vspace{\cvafteritemskipamount}
+}
+
+
+% header and footer
+% -----------------
+
+% set empty header and footer
+\pagestyle{empty}
+
+
+
+% preamble end/document start
+% ===========================
+
+\begin{document}
+
+
+% personal info
+% -------------
+\cvpersonalinfo{
+    % photo
+    \includegraphics[height=30mm]{cv-photo.jpg}
+}{
+    % name
+    \cvname{Asal Nesar}
+    \cvtitle{Full-Stack Software Engineer | .NET · Angular · Cloud Solutions}
+    \vspace{2mm}
+    % personal info in ONE line
+    \cvpersonalinfolinewithicon{height=4mm}{072-location.pdf}{
+        Munich, Germany
+    }\par
+    \cvpersonalinfolinewithicon{height=4mm}{070-envelop.pdf}{
+        asal.nesar@gmail.com
+    }\par
+    \cvpersonalinfolinewithicon{height=4mm}{067-phone.pdf}{
+        (+49) 1782798501
+    }\par
+    \cvpersonalinfolinewithicon{height=4mm}{458-linkedin.pdf}{
+        asalnesar
+    }
+}
+
+% work experience
+% ---------------
+
+\cvsection{EXPERIENCE}
+\cvitem{
+    \cvdurationstyle{Jan 2023 -- present}
+}{
+    \cvtitle{Full-Stack Software Engineer}
+    \textbf{Cognizant Mobility}, Munich, Germany
+    \begin{itemize}[leftmargin=*]
+        \item Design and test-driven development of web services and REST APIs using C\# and .NET.
+        \item Frontend development using Angular, TypeScript, HTML, and CSS.
+        \item Develop stored procedures using SQL and optimize application performance through refactoring, profiling, and query improvements.
+        \item Contribute to solution architecture, requirement analysis, and technical estimation for new features, build and deploy cloud-based solutions on Microsoft Azure for scalable and reliable production environments.
+        \item Implement and maintain testing strategies: unit tests with NUnit, end-to-end GUI tests, and stress tests with JMeter; integrate them into CI/CD pipelines on Azure DevOps.
+        \item Collaborate with business stakeholders and product owners through client meetings, contributing to key business decisions and solution design, serve as deputy technical lead, conduct code reviews and share knowledge within an Agile team.
+
+    \end{itemize}
+}
+\cvitem{
+    \cvdurationstyle{Dec 2019 -- Dec 2022}
+}{
+    \cvtitle{Full-Stack Developer}
+    \textbf{Cognizant Mobility}, Munich, Germany
+    \begin{itemize}[leftmargin=*]
+        \item Frontend development using Angular, TypeScript, HTML, and CS
+        \item Test-driven development of web services using C\#, .NET, and REST API
+        \item Developed and automated E2E and unit tests using Selenium in C\#, integrating them into CI/CD pipelines with Jenkin
+    \end{itemize}
+}
+\cvitem{
+    \cvdurationstyle{Dec 2018 -- Oct 2019}
+}{
+    \cvtitle{Web Application Developer (Remote)}
+    \textbf{DotFort Company}, UK
+    \begin{itemize}[leftmargin=*]
+        \item Develop scalable and customizable web solutions using PHP, HTML, CSS, and Bootstrap.
+    \end{itemize}
+}
+\cvitem{
+    \cvdurationstyle{Jun 2016 - Jun 2018}
+}{
+    \cvtitle{Game Developer}
+    \textbf{Medrick Game Studio}, Tehran, Iran
+    \begin{itemize}[leftmargin=*]
+        \item Responsibile for game play, UI, JNI (an interface for having in-App purchase), Socket programming, and also designing unit and scenario-based tests for the games.
+    \end{itemize}
+}
+
+% education
+% ---------
+
+\cvsection{EDUCATION}
+% master's
+\cvitem{
+    \cvdurationstyle{Oct 2019 -- Nov 2022}
+}{
+    \cvtitle{M.Sc in Computer Science}
+    
+    {\textbf{Technical University of Munich}}, Munich, Germany\\
+    Focus Areas: Efficient Algorithms, Software-Intensive Systems Engineering(GPA: 1.7)
+}
+% master's
+\cvitem{
+    \cvdurationstyle{Oct 2013 -- Nov 2018}
+}{
+    \cvtitle{B.Sc in Information Technology Engineering}
+    
+    {\textbf{Amirkabir University of Technology}}, Tehran, Iran
+
+}
+    % skills
+% ------
+
+\cvsection{PROFICIENCY}
+
+% languages
+\cvitem{
+    \cvheadingstyle{Languages}
+}{
+    \textbf{English}:Fluent, \textbf{German}:Basic, \textbf{Persian/Turkish}:Native
+}
+% Technical Skills
+\cvitem{
+    \cvheadingstyle{Technical Skills}
+}{
+    \textbf{Core:} C\#, ASP.NET, Angular, SQL Server, TypeScript, HTML, CSS, Azure, CI/CD, Git, JMeter\\
+    \textbf{Additional:} C++, Python, Java, React, Test-Driven Development, Agile Methodologies
+}
+\cvsection{PUBLICATIONS}
+\vspace{\cvbetweensectionandheadingextraskipamount}
+
+\cvitem{
+    \cvdurationstyle{Feb 2023}
+}{
+    \textbf{Dynamic Adaptation of User Preferences and Results in a Destination Recommender System}\\
+    WSDM 2023 Workshop on Interactive Recommender System (IRS), Singapore
+}
+%selected projects
+\cvsection{Early Highlights}
+\cvitem{\makebox[\cvleftcolumnwidth][r]{}}{
+Worked on several advanced academic and practical projects involving full-stack development, system design, and user-centric applications. This includes a master’s thesis on recommender systems, multi-platform web and mobile applications using .NET, React, and React Native, and iOS applications developed in team environments. These projects strengthened my experience in architecture, frontend–backend integration, database design, and collaborative development.
+}
+    
+\end{document}
